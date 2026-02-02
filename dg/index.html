@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Infinity Wrapped 2026 | Full Fixed</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Space+Grotesk:wght@700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --accent: #FF7BBF;
+            --bg-top: #1a0b16;
+            --bg-bot: #000;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+            font-family: 'Space Grotesk', sans-serif;
+            color: #fff;
+        }
+
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+            z-index: -1;
+            transition: background 1.2s ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            height: 100dvh;
+            margin: auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-nav {
+            position: absolute;
+            top: 15px;
+            width: 100%;
+            display: flex;
+            gap: 4px;
+            padding: 0 10px;
+            z-index: 100;
+        }
+
+        .step {
+            height: 3px;
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .step-fill {
+            height: 100%;
+            width: 0%;
+            background: #fff;
+            transition: width 0.4s linear;
+        }
+
+        .active-step .step-fill {
+            width: 100%;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .music-btn {
+            position: absolute;
+            top: 45px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.1);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            padding: 0 25px;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        h2 {
+            font-size: 11px;
+            color: var(--accent);
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 34px;
+            line-height: 1.1;
+            margin: 0;
+            font-weight: 900;
+        }
+
+        .data-val {
+            font-size: 50px;
+            font-weight: 900;
+            color: var(--accent);
+            margin: 20px 0;
+            display: block;
+            filter: drop-shadow(0 0 15px var(--accent));
+        }
+
+        .btn-next {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            transition: 0.3s;
+        }
+
+        .form-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            color: #fff;
+        }
+
+        .cake-wrap {
+            position: relative;
+            width: 120px;
+            height: 100px;
+            margin: 20px auto;
+            cursor: pointer;
+        }
+
+        .cake-body {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 50px;
+            background: #4e342e;
+            border-radius: 10px;
+        }
+
+        .flame {
+            width: 14px;
+            height: 20px;
+            background: #ff9800;
+            border-radius: 50%;
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: flicker 0.1s infinite;
+        }
+
+        .off .flame {
+            display: none;
+        }
+
+        @keyframes flicker {
+            from {
+                transform: translateX(-50%) scale(1);
+            }
+
+            to {
+                transform: translateX(-50%) scale(1.1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="ses.mp3" type="audio/mpeg">
+    </audio>
+    <div class="music-btn" onclick="toggleMusic()"><span id="mIcon">🔇</span></div>
+    <div class="bg-overlay" id="bg"></div>
+
+    <div class="container">
+        <div class="progress-nav" id="nav"></div>
+
+        <div class="slide active" id="s1" data-color="#FF7BBF" data-bg="#1a0b16">
+            <h2>MUTLU YILLAR KÜBRA</h1>
+                <h3>END OF 16th BİRTHDAY</h3>
+                <p>Hazırsan Başlayalım...</p>
+        </div>
+        <div class="slide" id="s2" data-color="#FFD700" data-bg="#2b2600">
+            <h2>MODUN</h2>
+            <h1>En Çok Kullandığın Emoji</h1><span class="data-val">✨</span>
+            <p style="color: #FF7BBF;">Işığın hiç sönmedi.</p>
+        </div>
+        <div class="slide" id="s3" data-color="#FFFFFF" data-bg="#000000">
+            <h2>TAKIM</h2>
+            <h1>Tuttuğun Takım</h1><span class="data-val"
+                style="background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 50%, #888888 50%, #000000 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Beşiktaş</span>
+            <p style="color: #FF7BBF">Siyah Beyazı sen renklendirdin.</p>
+        </div>
+        <div class="slide" id="s4" data-color="#FF4D6D" data-bg="#330a11">
+            <h2>SÖZLÜK</h2>
+            <h1>Favori Kelimen</h1><span class="data-val">"Bakarız"</span>
+            <p>Hadi Amaa Belirsizliklerle Yaşamayı Bırak Lütfen!!!</p>
+        </div>
+        <div class="slide" id="s5" data-color="#1E90FF" data-bg="#0a1a33">
+            <h2>ŞARKI ANALİZİ</h2>
+            <h1>En Çok Dinlediğin</h1>
+            <span class="data-val" style="font-size: 40px; margin: 15px 0;">"İlk Gün Gibi"</span>
+            <p>Sezen Aksu demek... <br> Ruhundaki o derinliğe bayılıyorum :)</p>
+        </div>
+        <div class="slide" id="s6" data-color="#483D8B" data-bg="#17122e">
+            <h2>HEDEF</h2>
+            <h1>Gelecekeki Hedefin</h1><span class="data-val">dopkfdok</span>
+            <p>Dualarım Seninle</p>
+        </div>
+
+        <div class="slide" id="s7" data-color="#1DB954" data-bg="#0a1a0f">
+            <h2>RENK</h2>
+            <h1>En Sevdiğin Renk</h1><span class="data-val">Yeşil</span>
+            <h6>Sanırım doğayı seviyorsun.</h6>
+        </div>
+
+        <div class="slide" id="s8" data-color="#00FFFF" data-bg="#002b2b">
+            <h2>YEMEK</h2>
+            <h1>En Sevdiğin Yemek</h1><span class="data-val">Mantı</span>
+            <p>Olsada Yesek :D</p>
+        </div>
+        <div class="slide" id="s9" data-color="#FFFFFF" data-bg="#1a1a1a">
+            <h2>AKTİVİTE</h2>
+            <h1>Boş Zamanlarında Yapmaktan Hoşlandığın Aktiviten</h1><span class="data-val">Kitap Okumak</span>
+            <p>Kulağa Hoş Geliyor</p>
+        </div>
+
+        <div class="slide" id="s10" data-color="#FF4D6D" data-bg="#2b0a11">
+            <h1>İyi Ki Varsın!</h1>
+            <div class="cake-wrap" id="cake" onclick="blow()">
+                <div class="cake-body"></div>
+                <div class="flame"></div>
+            </div>
+            <p>Üfle bakalım!</p>
+        </div>
+        <div class="slide" id="s11" data-color="#fff" data-bg="#000">
+            <h1>Anıyı Sakla</h1>
+            <form class="form-container" action="https://formspree.io/f/mkozpggz" method="POST"><input type="text"
+                    name="name" placeholder="Adın"><textarea name="message" placeholder="Kendine not..."
+                    rows="3"></textarea><button type="submit" class="btn-next"
+                    style="position:relative; bottom:0; left:0; transform:none; width:100%;">GÖNDER</button></form>
+        </div>
+
+        <button class="btn-next" id="mainBtn" onclick="next()">İLERLE</button>
+    </div>
+
+    <script>
+        let current = 1; const total = 11;
+        const audio = document.getElementById('bgMusic');
+        const mIcon = document.getElementById('mIcon');
+
+        function toggleMusic() {
+            if (audio.paused) { audio.play(); mIcon.innerText = '🔊'; }
+            else { audio.pause(); mIcon.innerText = '🔇'; }
+        }
+
+        const nav = document.getElementById('nav');
+        for (let i = 1; i <= total; i++) {
+            let step = document.createElement('div');
+            step.className = `step s-${i}`;
+            step.innerHTML = '<div class="step-fill"></div>';
+            nav.appendChild(step);
+        }
+
+        function updateNav() {
+            for (let i = 1; i <= total; i++) {
+                const el = document.querySelector(`.s-${i}`);
+                if (i <= current) el.classList.add('active-step');
+                else el.classList.remove('active-step');
+            }
+        }
+
+        function next() {
+            if (current === 1 && audio.paused) { audio.play(); mIcon.innerText = '🔊'; }
+            if (current >= 10) return;
+
+            document.getElementById(`s${current}`).classList.remove('active');
+            current++;
+            const nextSlide = document.getElementById(`s${current}`);
+            nextSlide.classList.add('active');
+
+            document.documentElement.style.setProperty('--accent', nextSlide.dataset.color);
+            document.getElementById('bg').style.setProperty('--bg-top', nextSlide.dataset.bg);
+            updateNav();
+
+            if (current === 10) document.getElementById('mainBtn').style.display = 'none';
+        }
+
+        function blow() {
+            document.getElementById('cake').classList.add('off');
+            setTimeout(() => {
+                document.getElementById('s10').classList.remove('active');
+                current = 11;
+                document.getElementById('s11').classList.add('active');
+                updateNav();
+            }, 1200);
+        }
+        updateNav();
+    </script>
+</body>
+
+</html>
